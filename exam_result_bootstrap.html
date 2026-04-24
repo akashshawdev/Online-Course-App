@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exam Result - {{ course.name }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'onlinecourse:index' %}">OnlineCourse</a>
+    <div class="ms-auto">
+      {% if user.is_authenticated %}
+        <span class="text-white me-3">Welcome, {{ user.first_name }}</span>
+        <a href="{% url 'onlinecourse:logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-5">
+
+  <!-- Result Header -->
+  <div class="text-center mb-5">
+    {% if passed %}
+      <div class="alert alert-success shadow" role="alert">
+        <h1 class="display-4">🎉 Congratulations!</h1>
+        <p class="fs-5">You passed the exam for <strong>{{ course.name }}</strong>!</p>
+      </div>
+    {% else %}
+      <div class="alert alert-warning shadow" role="alert">
+        <h1 class="display-4">😔 Keep Trying!</h1>
+        <p class="fs-5">You did not pass this time. Review the material and try again.</p>
+      </div>
+    {% endif %}
+
+    <div class="card d-inline-block px-5 py-3 shadow mt-3">
+      <h2 class="fw-bold text-primary">
+        Your Score: {{ total_score }} / {{ total_possible }}
+      </h2>
+      <p class="text-muted mb-0">
+        {{ total_score|floatformat:0 }} out of {{ total_possible }} points
+      </p>
+    </div>
+  </div>
+
+  <!-- Question Review -->
+  <h3 class="mb-4">Exam Review</h3>
+  {% for question in questions %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center
+      {% if question.is_get_score(selected_ids) %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+      <span class="fw-bold">{{ forloop.counter }}. {{ question.content }}</span>
+      <span class="badge bg-light text-dark">
+        {% if question.is_get_score selected_ids %}
+          ✅ +{{ question.grade }} pts
+        {% else %}
+          ❌ 0 pts
+        {% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      {% for choice in question.choice_set.all %}
+      <div class="mb-2">
+        {% if choice.id in selected_ids %}
+          {% if choice.is_correct %}
+            <span class="badge bg-success me-2">✔ Your answer</span>
+          {% else %}
+            <span class="badge bg-danger me-2">✘ Your answer</span>
+          {% endif %}
+        {% else %}
+          <span class="badge bg-secondary me-2">Not selected</span>
+        {% endif %}
+        {{ choice.content }}
+        {% if choice.is_correct %}
+          <span class="text-success fw-bold ms-1">(Correct Answer)</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="text-center my-5">
+    <a href="{% url 'onlinecourse:course_details' course.id %}" class="btn btn-primary btn-lg me-3">
+      Retake Exam
+    </a>
+    <a href="{% url 'onlinecourse:index' %}" class="btn btn-outline-secondary btn-lg">
+      Back to Courses
+    </a>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
